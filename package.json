@@ -64,12 +64,12 @@
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "devDependencies": {
-    "@ai-sdk/provider": "4.0.39",
-    "@anthropic-ai/sdk": "1.12.0",
-    "@biomejs/biome": "2.6.9",
-    "@types/node": "22.20.5",
+    "@ai-sdk/provider": "4.0.40",
+    "@anthropic-ai/sdk": "1.17.0",
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",
-    "ai": "7.0.178",
+    "ai": "7.1.0",
     "fast-check": "4.11.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2",
