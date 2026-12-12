@@ -26,6 +26,8 @@ Placeholders follow a public format, so anyone can guess `[[SECRET_1]]`. A promp
 
 `restore` and the streaming helpers take a `types` option for this. Every adapter uses it by default: tool call arguments get nothing back unless `toolCallTypes` lists a type.
 
+The MCP helpers turn this around, since there the model's tool calls come into your server. A tool gets values back in its arguments only for the types listed for it in `toolArgumentTypes`, and none otherwise. A tool that sends things out, like email or HTTP requests, should only list the types it really needs.
+
 Thinking blocks from the Anthropic API are signed, so the Anthropic helper passes them through untouched in both directions. That's safe because the model only ever saw placeholders, so its thinking can't contain the real values. The OpenAI helpers do the same with reasoning items, which are encrypted.
 
 A restored value can also contain characters that mean something where it lands. A quote inside a value put back into JSON would end the string early and could add keys of the attacker's choosing. The middleware escapes values going into tool arguments and JSON output, and `RestoreOptions.encode` with `escapeJsonString` does the same for your own code. The rule I follow is to restore everything in text a person reads, and only the types a tool really needs in its arguments. Restoring never happens on its own, only where your code calls it.
@@ -51,6 +53,12 @@ Every detector runs on whatever text the user sends, so a badly written regex is
 ### Supply chain
 
 promptveil has no runtime dependencies. Dev dependencies are pinned to exact versions in package-lock.json, CI installs with `npm ci --ignore-scripts`, and `npm audit` plus `npm audit signatures` run on every push. All GitHub Actions are pinned to commit SHAs, workflows default to read-only permissions, and zizmor checks the workflow files themselves. Releases will go out through npm trusted publishing with provenance, so no long-lived token exists to steal.
+
+### An MCP server's vault
+
+With `veilServer`, one vault holds every value the server has handed out for as long as the server object lives. That's one session with Streamable HTTP, or the whole process with stdio. It never leaves the server process. If you keep sessions somewhere else between requests, pass in your own vault and seal it there.
+
+URIs and resource names aren't redacted, because the client needs them to read the resource back. Don't put private values in them.
 
 ## Out of scope
 

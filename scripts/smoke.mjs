@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { generateKey, redact, Vault } from "promptveil";
 import { promptveilMiddleware } from "promptveil/ai-sdk";
 import { veilMessages } from "promptveil/anthropic";
+import { veilServer } from "promptveil/mcp";
 import { veilChat, veilResponses } from "promptveil/openai";
 
 const original = "Mail jane@example.com from 10.1.2.3";
@@ -44,5 +45,22 @@ assert.equal(chat.params.messages[1].content, text);
 const response = veilResponses({ model: "gpt-test", input: original });
 assert.equal(response.params.input, text);
 assert.ok(response.params.instructions.includes("[[EMAIL_1]]"));
+
+// And the MCP entry point, on a stand-in for McpServer.
+const callbacks = {};
+const server = veilServer(
+  { registerTool: (name, _config, callback) => (callbacks[name] = callback) },
+  { toolArgumentTypes: { send: ["EMAIL"] } },
+);
+server.registerTool("find", {}, () => ({ content: [{ type: "text", text: "jane@example.com" }] }));
+let sentTo;
+server.registerTool("send", {}, (args) => {
+  sentTo = args.to;
+  return { content: [{ type: "text", text: "ok" }] };
+});
+const found = await callbacks.find({});
+assert.equal(found.content[0].text, "[[EMAIL_1]]");
+await callbacks.send({ to: "[[EMAIL_1]]" }, {});
+assert.equal(sentTo, "jane@example.com");
 
 console.log("smoke test passed");

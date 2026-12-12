@@ -170,6 +170,42 @@ const veiled = veilResponses({ model: "gpt-5", previous_response_id, input }, { 
 session.sealedVault = await vault.seal(key);
 ```
 
+## In an MCP server
+
+The other adapters protect what you send to a model. `promptveil/mcp` works from the other end: it's for an MCP server whose tools return private data, like a CRM or a mailbox. Wrap the server, and everything its tools, resources and prompts return goes out with placeholders, so neither the client nor the model behind it ever sees the real values. When the model passes a placeholder back in a tool call, the server can put the real value back before the tool runs.
+
+```ts
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { placeholderNote } from "promptveil";
+import { veilServer } from "promptveil/mcp";
+import { z } from "zod";
+
+const server = veilServer(new McpServer(info, { instructions: placeholderNote() }), {
+  toolArgumentTypes: { send_email: ["EMAIL"] },
+});
+
+server.registerTool("find_customer", { inputSchema: { name: z.string() } }, async ({ name }) => ({
+  content: [{ type: "text", text: await lookUp(name) }], // "Jane Doe, jane@example.com"
+}));
+
+server.registerTool(
+  "send_email",
+  { inputSchema: { to: z.string(), body: z.string() } },
+  async ({ to, body }) => {
+    await mailer.send(to, body); // `to` is the real address, `body` keeps its placeholders
+    return { content: [{ type: "text", text: "Sent" }] };
+  },
+);
+```
+
+The model sees `Jane Doe, [[EMAIL_1]]`, calls `send_email` with `to: "[[EMAIL_1]]"`, and the tool gets the real address. Tools only get values back for the types listed in `toolArgumentTypes`, and tools that aren't listed get none, for the same prompt injection reason as above.
+
+Call `veilServer` once per server, right after creating it. It covers `registerTool`, `registerResource` and `registerPrompt`, text and structured content, embedded resources, and the message of anything a handler throws. URIs and resource names stay as they are, because the client sends them back to the server. The vault lasts as long as the server object, which is one session with Streamable HTTP or the whole process with stdio.
+
+A server can't change the client's system prompt, so put `placeholderNote()` in the server's `instructions`, as above. Most clients pass those on to the model.
+
+If you use a different MCP library, `veilMcp()` gives you the pieces `veilServer` is built from: `tool`, `resource` and `prompt` wrappers for single callbacks, and functions that redact each kind of result.
+
 ## The placeholder note
 
 Every adapter adds a short system note telling the model what the placeholders are, on calls where something was redacted. Without it, models tend to comment on the placeholders or drop them. In a test with a local 8B model, the note took replies that mentioned "placeholders" from 2 out of 3 to none, and the real email came back in all of them.

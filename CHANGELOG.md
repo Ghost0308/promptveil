@@ -4,6 +4,7 @@
 
 - `promptveil/openai` for the OpenAI TypeScript SDK 7.x. `veilChat` covers Chat Completions, which also works with Ollama, vLLM and other servers that copy its shape, and `veilResponses` covers the Responses API. Both redact the request, restore the reply or its stream, and only put values back into tool call arguments for the types in `toolCallTypes`
 - The OpenAI adapters take a `vault` option, for conversations the server keeps with `previous_response_id` or `conversation`
+- `promptveil/mcp` for MCP servers. `veilServer` wraps an `McpServer` so everything its tools, resources and prompts return is redacted, and placeholders the model passes back in tool arguments get their values back only for the types listed per tool. `veilMcp` has the same pieces for other MCP libraries
 
 ## 0.2.0
 

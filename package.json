@@ -21,6 +21,10 @@
     "./openai": {
       "types": "./dist/openai.d.ts",
       "import": "./dist/openai.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp.d.ts",
+      "import": "./dist/mcp.js"
     }
   },
   "peerDependencies": {
@@ -61,7 +65,8 @@
     "streaming",
     "anonymization",
     "openai",
-    "anthropic"
+    "anthropic",
+    "mcp"
   ],
   "scripts": {
     "build": "npm run clean && tsc -p tsconfig.build.json",
@@ -75,6 +80,7 @@
     "@ai-sdk/provider": "4.0.40",
     "@anthropic-ai/sdk": "1.17.0",
     "@biomejs/biome": "2.6.10",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",
     "ai": "7.1.1",
