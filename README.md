@@ -124,9 +124,55 @@ const final = veiled.restore(await stream.finalMessage());
 
 Call `veilMessages` for every request, with the whole conversation. It covers the system prompt, text, documents, search results, tool inputs and tool results. It takes the same `toolCallTypes` and `textTypes` options as the middleware. Thinking blocks pass through untouched both ways, because they're signed and the model only ever saw placeholders anyway.
 
+## With the OpenAI SDK
+
+`promptveil/openai` works with `openai` version 7, for both Chat Completions and the Responses API. Chat Completions is also what Ollama, vLLM, LM Studio and many other servers speak, so `veilChat` works with those too.
+
+```ts
+import OpenAI from "openai";
+import { veilChat } from "promptveil/openai";
+
+const client = new OpenAI();
+const veiled = veilChat({
+  model: "gpt-5",
+  messages: [{ role: "user", content: "Draft a reply to jane@example.com" }],
+});
+
+const completion = veiled.restore(await client.chat.completions.create(veiled.params));
+
+// Streamed, with create({ stream: true }) or client.chat.completions.stream():
+const stream = await client.chat.completions.create({ ...veiled.params, stream: true });
+for await (const chunk of veiled.restoreStream(stream)) {
+  process.stdout.write(chunk.choices[0]?.delta.content ?? "");
+}
+```
+
+The Responses API works the same way with `veilResponses`. `restore` fixes `output_text` as well, and `restoreStream` takes the events from `create({ stream: true })` or `client.responses.stream()`:
+
+```ts
+import { veilResponses } from "promptveil/openai";
+
+const veiled = veilResponses({ model: "gpt-5", input: "Draft a reply to jane@example.com" });
+const response = veiled.restore(await client.responses.create(veiled.params));
+console.log(response.output_text);
+```
+
+Both cover everything that carries text you wrote: system and developer messages, user messages, earlier assistant turns, tool call arguments and tool outputs, predicted output and prompt variables. They take the same `toolCallTypes`, `textTypes` and `note` options as the other adapters, and the note goes into the system message or the instructions. Reasoning items, images, files and the built-in tools' items pass through as they are.
+
+When OpenAI keeps the conversation for you, with `previous_response_id` or `conversation`, the earlier turns it stored only have placeholders in them. Pass the same vault for the whole conversation so they still restore, and seal it between requests:
+
+```ts
+import { Vault } from "promptveil";
+
+const vault = await Vault.unseal(session.sealedVault, key);
+const veiled = veilResponses({ model: "gpt-5", previous_response_id, input }, { vault });
+// ...send it and restore the reply...
+session.sealedVault = await vault.seal(key);
+```
+
 ## The placeholder note
 
-Both adapters add a short system note telling the model what the placeholders are, on calls where something was redacted. Without it, models tend to comment on the placeholders or drop them. In a test with a local 8B model, the note took replies that mentioned "placeholders" from 2 out of 3 to none, and the real email came back in all of them.
+Every adapter adds a short system note telling the model what the placeholders are, on calls where something was redacted. Without it, models tend to comment on the placeholders or drop them. In a test with a local 8B model, the note took replies that mentioned "placeholders" from 2 out of 3 to none, and the real email came back in all of them.
 
 Turn it off with `note: false`, or pass your own text as `note`. `placeholderNote()` gives you the default text if you're building prompts yourself.
 

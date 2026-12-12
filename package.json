@@ -17,17 +17,25 @@
     "./anthropic": {
       "types": "./dist/anthropic.d.ts",
       "import": "./dist/anthropic.js"
+    },
+    "./openai": {
+      "types": "./dist/openai.d.ts",
+      "import": "./dist/openai.js"
     }
   },
   "peerDependencies": {
     "@ai-sdk/provider": "^4.0.0",
-    "@anthropic-ai/sdk": "^1.0.0"
+    "@anthropic-ai/sdk": "^1.0.0",
+    "openai": "^7.0.0"
   },
   "peerDependenciesMeta": {
     "@ai-sdk/provider": {
       "optional": true
     },
     "@anthropic-ai/sdk": {
+      "optional": true
+    },
+    "openai": {
       "optional": true
     }
   },
@@ -71,6 +79,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "ai": "7.1.1",
     "fast-check": "4.11.0",
+    "openai": "7.71.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2",
     "zod": "4.6.7"

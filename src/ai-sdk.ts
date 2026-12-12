@@ -13,6 +13,7 @@ import type {
   LanguageModelV4ToolResultOutput,
 } from "@ai-sdk/provider";
 import type { Detector } from "./detectors.js";
+import { mapJson } from "./json.js";
 import { resolveNote } from "./note.js";
 import { redact } from "./redact.js";
 import {
@@ -201,20 +202,6 @@ function mapOutput(
         }),
       };
   }
-}
-
-/** Applies `fn` to every string value in a JSON-like value. Keys are left alone. */
-function mapJson(value: unknown, fn: MapText): unknown {
-  if (typeof value === "string") return fn(value);
-  if (Array.isArray(value)) return value.map((item) => mapJson(item, fn));
-  if (
-    value !== null &&
-    typeof value === "object" &&
-    Object.getPrototypeOf(value) === Object.prototype
-  ) {
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, mapJson(item, fn)]));
-  }
-  return value;
 }
 
 function restoreContent(

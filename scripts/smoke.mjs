@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { generateKey, redact, Vault } from "promptveil";
 import { promptveilMiddleware } from "promptveil/ai-sdk";
 import { veilMessages } from "promptveil/anthropic";
+import { veilChat, veilResponses } from "promptveil/openai";
 
 const original = "Mail jane@example.com from 10.1.2.3";
 const { text, vault } = redact(original);
@@ -35,5 +36,13 @@ const veiled = veilMessages({
 });
 assert.equal(veiled.params.messages[0].content, text);
 assert.ok(veiled.params.system.includes("[[EMAIL_1]]"));
+
+// And the OpenAI SDK entry point, both APIs.
+const chat = veilChat({ model: "gpt-test", messages: [{ role: "user", content: original }] });
+assert.equal(chat.params.messages[0].role, "system");
+assert.equal(chat.params.messages[1].content, text);
+const response = veilResponses({ model: "gpt-test", input: original });
+assert.equal(response.params.input, text);
+assert.ok(response.params.instructions.includes("[[EMAIL_1]]"));
 
 console.log("smoke test passed");
