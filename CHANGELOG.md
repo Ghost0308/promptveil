@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - `promptveil/openai` for the OpenAI TypeScript SDK 7.x. `veilChat` covers Chat Completions, which also works with Ollama, vLLM and other servers that copy its shape, and `veilResponses` covers the Responses API. Both redact the request, restore the reply or its stream, and only put values back into tool call arguments for the types in `toolCallTypes`
 - The OpenAI adapters take a `vault` option, for conversations the server keeps with `previous_response_id` or `conversation`
