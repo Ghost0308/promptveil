@@ -78,14 +78,14 @@
   },
   "devDependencies": {
     "@ai-sdk/provider": "4.0.40",
-    "@anthropic-ai/sdk": "1.17.0",
+    "@anthropic-ai/sdk": "1.20.0",
     "@biomejs/biome": "2.6.10",
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@types/node": "22.20.7",
+    "@types/node": "22.20.8",
     "@vitest/coverage-v8": "5.1.2",
-    "ai": "7.1.1",
+    "ai": "7.1.4",
     "fast-check": "4.11.0",
-    "openai": "7.71.0",
+    "openai": "7.72.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2",
     "zod": "4.6.7"
